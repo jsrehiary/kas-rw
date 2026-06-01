@@ -20,8 +20,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(router)
-
 def get_db(): 
     return mysql.connector.connect( 
         host=os.getenv("DB_HOST"), 
@@ -108,3 +106,5 @@ def delete(id: int):
     if affected == 0: 
         raise HTTPException(status_code=404, detail="Transaksi tidak ditemukan") 
     return {"message": "Transaksi berhasil dihapus"} 
+
+app.include_router(router)
