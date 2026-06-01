@@ -10,16 +10,18 @@ from dotenv import load_dotenv
 # 
 load_dotenv()
 
-app = FastAPI(title="Kas RW API") 
-app = APIRouter(prefix='/api')
- 
-app.add_middleware( 
-    CORSMiddleware, 
-    allow_origins=["*"], 
-    allow_methods=["*"], 
-    allow_headers=["*"], 
-) 
- 
+app = FastAPI(title="Kas RW API")
+router = APIRouter(prefix='/api')
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(router)
+
 def get_db(): 
     return mysql.connector.connect( 
         host=os.getenv("DB_HOST"), 
@@ -41,11 +43,11 @@ class TransaksiUpdate(BaseModel):
     jenis: Optional[str] = None 
     jumlah: Optional[float] = None 
  
-@app.get("/") 
+@router.get("/") 
 def root(): 
     return {"message": "Kas RW API berjalan"} 
  
-@app.get("/transaksi") 
+@router.get("/transaksi") 
 def get_all(): 
     db = get_db() 
     cursor = db.cursor(dictionary=True) 
@@ -54,7 +56,7 @@ def get_all():
     db.close() 
     return rows 
  
-@app.get("/transaksi/{id}") 
+@router.get("/transaksi/{id}") 
 def get_one(id: int): 
     db = get_db() 
     cursor = db.cursor(dictionary=True) 
@@ -65,7 +67,7 @@ def get_one(id: int):
         raise HTTPException(status_code=404, detail="Transaksi tidak ditemukan") 
     return row 
  
-@app.post("/transaksi", status_code=201) 
+@router.post("/transaksi", status_code=201) 
 def create(data: TransaksiBase): 
     db = get_db() 
     cursor = db.cursor() 
@@ -77,7 +79,7 @@ def create(data: TransaksiBase):
     db.close() 
     return {"id": new_id, "message": "Transaksi berhasil ditambahkan"} 
  
-@app.put("/transaksi/{id}") 
+@router.put("/transaksi/{id}") 
 def update(id: int, data: TransaksiUpdate): 
     db = get_db() 
     cursor = db.cursor(dictionary=True) 
@@ -95,7 +97,7 @@ def update(id: int, data: TransaksiUpdate):
     db.close() 
     return {"message": "Transaksi berhasil diperbarui"} 
  
-@app.delete("/transaksi/{id}") 
+@router.delete("/transaksi/{id}") 
 def delete(id: int): 
     db = get_db() 
     cursor = db.cursor() 
