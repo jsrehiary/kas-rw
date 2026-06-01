@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = FastAPI(title="Kas RW API") 
+app = APIRouter(prefix='/api')
  
 app.add_middleware( 
     CORSMiddleware, 
